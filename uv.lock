@@ -500,11 +500,19 @@ dependencies = [
     { name = "ipykernel" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "debugpy" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "edge-tts", specifier = ">=7.4.2" },
     { name = "ipykernel", specifier = ">=7.4.0" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "debugpy", specifier = ">=1.8.22" }]
 
 [[package]]
 name = "psutil"
