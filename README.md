@@ -1,6 +1,10 @@
 # protostudio
-uv sync ----
-A personal Python engineering workbench and prototyping lab managed with **[uv](https://astral.sh)**. Built for rapid experimentation in Jupyter Notebooks and refactoring working prototypes into modular, production-ready tools across **AI/LLMs**, **Audio & Media Automation**, and **Networking & Cybersecurity**.
+
+A personal Python workbench and prototyping lab managed with **[uv](https://docs.astral.sh/uv/)**. Built for quick experiments in Jupyter Notebooks and for turning working prototypes into reusable tools across **AI/LLMs**, **Audio & Media Automation**, and **Networking & Cybersecurity**.
+
+Current main tool: a **text-to-MP3 pipeline** that turns English vocabulary scripts (the *MyDailyTalks* series) into audio files for listening on the go.
+
+> **Lost your settings or something is broken?** Run `uv sync` to rebuild the environment from `uv.lock`.
 
 ---
 
@@ -8,70 +12,159 @@ A personal Python engineering workbench and prototyping lab managed with **[uv](
 
 ```text
 protostudio/
-├── .env                  # Secret API keys (local only — ignored by Git)
-├── .env.example          # Template showing required environment variables
-├── .gitignore            # Excludes .env, .venv/, __pycache__/, and *.mp3
-├── pyproject.toml        # Dependencies & project config (managed by uv)
-├── uv.lock               # Locked package versions for reproducible builds
-├── notebooks/            # Interactive Jupyter (.ipynb) labs & experiments
+├── .venv/                # Virtual environment (created by uv, not committed)
+├── .vscode/
+│   └── launch.json       # VS Code run/debug configuration
+├── audiobooks/           # Episode scripts (.txt) and generated audio (.mp3)
+│   ├── episodeStory.txt  # Working script: paste the next episode here
+│   ├── episode31.mp3
+│   ├── episode32.mp3
+│   └── ...
+├── notebooks/            # Jupyter notebooks and experiments
 │   └── lab1.ipynb
-├── audiobooks/           # Episode scripts (.txt) & generated audio (.mp3)
-├── media-studio/         # TTS, video generation & animation automation
-├── security-net/         # Networking tools, recon scripts & security labs
-└── src/
-    └── protostudio/      # Clean, refactored production modules
-        ├── __init__.py
-        ├── config.py
-        └── main.py
+├── src/
+│   └── protostudio/      # Reusable package code
+│       └── __init__.py
+├── .gitignore
+├── .python-version       # Python version used by uv
+├── main.py               # Entry-point script
+├── make_audio.py         # Text-to-MP3 converter (edge-tts)
+├── pyproject.toml        # Dependencies and project config (managed by uv)
+├── uv.lock               # Locked package versions for reproducible installs
+└── README.md
 ```
 
 ---
 
-## Quick Setup (New Machine)
+## Setup (New Machine)
 
-No prior Python installation is required—`uv` automatically downloads Python and builds the virtual environment from `uv.lock`.
+No separate Python install is needed. `uv` downloads the right Python version and builds the environment from `uv.lock`.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
+1. **Install uv:** see the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+
+2. **Clone the repository:**
+   ```powershell
+   git clone <your-repository-url>
    cd protostudio
    ```
 
-2. **Install dependencies with `uv`:**
-   ```bash
+3. **Install dependencies:**
+   ```powershell
    uv sync
    ```
 
-3. **Configure environment variables:**
-   Copy `.env.example` to `.env` and add your API keys:
-   ```env
-   OPENAI_API_KEY=your-api-key-here
-   ```
+4. **Open in VS Code** and use the integrated terminal (`Ctrl + ``). The prompt should show `(protostudio)`, which means the environment is active.
+
+5. **Optional, only if a script needs API keys:** create a `.env` file in the project root (for example `OPENAI_API_KEY=your-key-here`) and make sure `.env` is listed in `.gitignore`.
 
 ---
 
-## Workflows & Tools
+## Workflow 1: Create an Episode MP3
 
-### 1. Interactive Learning (`notebooks/`)
-* Open any `.ipynb` file in VS Code.
-* Select the `.venv` Python interpreter (`Python 3.15.x`) as the kernel.
-* Run cells sequentially with `Shift + Enter`.
+Requires an internet connection (edge-tts uses Microsoft's online neural voices).
 
-### 2. Text-to-Speech Audio Pipeline (`edge-tts`)
-Converts episode scripts with `[pause]` markers into `.mp3` files using Microsoft Neural Voices (`en-IN-NeerjaNeural` by default):
+**Step 1.** Paste the episode script into `audiobooks/episodeStory.txt`, replacing the old content.
 
-```bash
-# Generate audio from a script
-uv run python make_audio.py audiobooks/episode31.txt
+**Step 2.** Run the converter from the project root, giving the MP3 name you want:
 
-# Preview available English voices
+```powershell
+uv run python make_audio.py audiobooks/episodeStory.txt episode36
+```
+
+**Step 3.** Find `audiobooks/episode36.mp3` in the Explorer panel and copy it to your phone.
+
+### Command reference
+
+```powershell
+uv run python make_audio.py <script.txt> [mp3-name]
+```
+
+| Argument | Required | Meaning |
+| :--- | :--- | :--- |
+| `script.txt` | Yes | Path to the episode script |
+| `mp3-name` | No | Name for the MP3. `.mp3` is added if you leave it out. With no name, the MP3 uses the script's name |
+
+| You type | Result |
+| :--- | :--- |
+| `... audiobooks/episodeStory.txt` | `audiobooks/episodeStory.mp3` |
+| `... audiobooks/episodeStory.txt episode36` | `audiobooks/episode36.mp3` |
+| `... audiobooks/episodeStory.txt "MyDailyTalks Ep 36"` | `audiobooks/MyDailyTalks Ep 36.mp3` (quotes needed for spaces) |
+| `... audiobooks/episodeStory.txt C:\Users\you\Music\Ep36.mp3` | Saved in that folder |
+
+If you give only a name (no folder), the MP3 is saved next to the script. Always use `uv run`, so the project environment is used automatically.
+
+### Writing a script
+
+Write for listening, not reading. Plain text only. Pattern per word: say the word, slow pronunciation, simple meaning, example sentence, say the word again. Finish with a recall quiz (word, 4-second pause, then the meaning).
+
+```text
+Word one. Behoove. [pause] Behoove. Say it: be-HOOVE. [pause 2s]
+Behoove means it is the right thing to do, or your duty.
+It would behoove us to review the risks before the release. [pause]
+Behoove. [pause 2s]
+```
+
+| In the script | Pause |
+| :--- | :--- |
+| `[pause]` | about 1 second |
+| `[pause 2s]` | about 2 seconds |
+| `[pause 4s]` | about 4 seconds |
+
+Pauses are approximate. Markdown symbols (`**`, `#`) are stripped automatically. Keep notes and spelling checks out of the script.
+
+### Customizing the voice
+
+Edit the settings at the top of `make_audio.py`:
+
+```python
+VOICE = "en-IN-NeerjaNeural"   # voice
+RATE = "-10%"                  # speed: negative is slower
+```
+
+| Voice | Accent |
+| :--- | :--- |
+| `en-IN-NeerjaNeural` (F), `en-IN-PrabhatNeural` (M) | Indian |
+| `en-GB-SoniaNeural` (F), `en-GB-RyanNeural` (M) | British |
+| `en-US-AriaNeural` (F), `en-US-GuyNeural` (M) | American |
+
+```powershell
+# List English voices
 uv run edge-tts --list-voices | Select-String "en-"
+
+# Make a short test clip with a voice
+uv run edge-tts --voice en-GB-RyanNeural --text "Behoove means it is the right thing to do." --write-media test.mp3
 ```
 
-### 3. Running Production Modules (`src/protostudio/`)
-```bash
-uv run python -m protostudio.main
+### Troubleshooting
+
+| Problem | Fix |
+| :--- | :--- |
+| `No module named edge_tts` | Use `uv run python make_audio.py ...`, not plain `python`. Or run `uv sync` |
+| File not found | Paths are relative to the terminal's folder. Run from the project root |
+| Connection or timeout error | Check your internet connection and retry |
+| Voice reads symbols aloud | Remove markdown from the script, or check that `clean()` is intact |
+| Pauses feel too short | Use larger numbers, for example `[pause 4s]` |
+| A voice stops working | Voice names change. Check the list with `--list-voices` |
+
+---
+
+## Workflow 2: Notebooks
+
+* Open any `.ipynb` file in `notebooks/` (for example `lab1.ipynb`) in VS Code.
+* Select the project's `.venv` interpreter as the kernel.
+* Run cells one at a time with `Shift + Enter`.
+
+---
+
+## Workflow 3: Run Scripts
+
+```powershell
+uv run main.py
 ```
+
+You can also run or debug from VS Code with `F5`, which uses `.vscode/launch.json`.
+
+Reusable code goes in `src/protostudio/` and can be imported as `protostudio`.
 
 ---
 
@@ -79,12 +172,21 @@ uv run python -m protostudio.main
 
 | Task | Command |
 | :--- | :--- |
-| Add a production library | `uv add <package>` |
+| Rebuild / reset the environment | `uv sync` |
+| Add a library | `uv add <package>` |
 | Add a dev/notebook tool | `uv add --dev <package>` |
 | Run a Python script | `uv run <script.py>` |
-| Sync environment | `uv sync` |
+| Remove a library | `uv remove <package>` |
+
+---
+
+## Git Notes
+
+* The `audiobooks/` folder currently holds `.mp3` files. They are large, so add `*.mp3` to `.gitignore` if you do not want them in the repository.
+* Keep `.venv/` and `.env` out of Git as well.
 
 ---
 
 ## Disclaimer
-Any networking or security tools in `security-net/` are strictly for educational study, authorized lab testing, and defensive research.
+Any networking or security tools added to this project are strictly for educational study, authorized lab testing, and defensive research.
+
