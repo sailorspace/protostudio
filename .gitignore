@@ -36,6 +36,9 @@ MANIFEST
 pip-log.txt
 pip-delete-this-directory.txt
 
+# Ignore generated audio files
+*.mp3
+
 # Unit test / coverage reports
 htmlcov/
 .tox/
