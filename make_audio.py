@@ -2,7 +2,7 @@ import argparse, asyncio, re
 from pathlib import Path
 import edge_tts
 
-VOICE = "en-GB-RyanNeural"   # try en-GB-RyanNeural for British
+VOICE = "en-US-ChristopherNeural"   # try en-GB-RyanNeural for British
 RATE = "-10%"                  # slightly slower, better for learning
 
 def clean(text: str) -> str:

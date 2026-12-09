@@ -190,4 +190,136 @@ Reusable code goes in `src/protostudio/` and can be imported as `protostudio`.
 ## Disclaimer
 Any networking or security tools added to this project are strictly for educational study, authorized lab testing, and defensive research.
 
+## voices and languages
+ 
+# Microsoft Edge TTS – English Neural Voices
+
+This document lists the available English neural voices supported by the project, grouped by region, gender, and speaking style.
+
+## 1. Voice Summary
+
+| Attribute | Count |
+|---|---:|
+| Total voices | 46 |
+| Female voices | 23 |
+| Male voices | 23 |
+| Regions / accents | 14 |
+
+## 2. Voices by Region
+
+### 🇮🇳 Indian English (IN)
+
+| Voice ID | Gender | Style | Characteristics |
+|---|---|---|---|
+| `en-IN-NeerjaExpressiveNeural` | Female | General | Friendly, Positive |
+| `en-IN-NeerjaNeural` | Female | General | Friendly, Positive |
+| `en-IN-PrabhatNeural` | Male | General | Friendly, Positive |
+
+### 🇺🇸 US English (US)
+
+| Voice ID | Gender | Style | Characteristics |
+|---|---|---|---|
+| `en-US-AnaNeural` | Female | Cartoon, Conversation | Cute |
+| `en-US-AndrewMultilingualNeural` | Male | Conversation, Copilot | Warm, Confident, Authentic, Honest |
+| `en-US-AndrewNeural` | Male | Conversation, Copilot | Warm, Confident, Authentic, Honest |
+| `en-US-AriaNeural` | Female | News, Novel | Positive, Confident |
+| `en-US-AvaMultilingualNeural` | Female | Conversation, Copilot | Expressive, Caring, Pleasant, Friendly |
+| `en-US-AvaNeural` | Female | Conversation, Copilot | Expressive, Caring, Pleasant, Friendly |
+| `en-US-BrianMultilingualNeural` | Male | Conversation, Copilot | Approachable, Casual, Sincere |
+| `en-US-BrianNeural` | Male | Conversation, Copilot | Approachable, Casual, Sincere |
+| `en-US-ChristopherNeural` | Male | News, Novel | Reliable, Authority |
+| `en-US-EmmaMultilingualNeural` | Female | Conversation, Copilot | Cheerful, Clear, Conversational |
+| `en-US-EmmaNeural` | Female | Conversation, Copilot | Cheerful, Clear, Conversational |
+| `en-US-EricNeural` | Male | News, Novel | Rational |
+| `en-US-GuyNeural` | Male | News, Novel | Passion |
+| `en-US-JennyNeural` | Female | General | Friendly, Considerate, Comfort |
+| `en-US-MichelleNeural` | Female | News, Novel | Friendly, Pleasant |
+| `en-US-RogerNeural` | Male | News, Novel | Lively |
+| `en-US-SteffanNeural` | Male | News, Novel | Rational |
+
+### 🇬🇧 British English (GB)
+
+| Voice ID | Gender | Style | Characteristics |
+|---|---|---|---|
+| `en-GB-LibbyNeural` | Female | General | Friendly, Positive |
+| `en-GB-MaisieNeural` | Female | General | Friendly, Positive |
+| `en-GB-RyanNeural` | Male | General | Friendly, Positive |
+| `en-GB-SoniaNeural` | Female | General | Friendly, Positive |
+| `en-GB-ThomasNeural` | Male | General | Friendly, Positive |
+
+### 🌏 Other English Accents
+
+| Region | Voice ID | Gender | Style / Characteristics |
+|---|---|---|---|
+| Australia | `en-AU-NatashaNeural` | Female | General – Friendly, Positive |
+| Australia | `en-AU-WilliamMultilingualNeural` | Male | General – Friendly, Positive |
+| Canada | `en-CA-ClaraNeural` | Female | General – Friendly, Positive |
+| Canada | `en-CA-LiamNeural` | Male | General – Friendly, Positive |
+| Hong Kong | `en-HK-SamNeural` | Male | General – Friendly, Positive |
+| Hong Kong | `en-HK-YanNeural` | Female | General – Friendly, Positive |
+| Ireland | `en-IE-ConnorNeural` | Male | General – Friendly, Positive |
+| Ireland | `en-IE-EmilyNeural` | Female | General – Friendly, Positive |
+| Kenya | `en-KE-AsiliaNeural` | Female | General – Friendly, Positive |
+| Kenya | `en-KE-ChilembaNeural` | Male | General – Friendly, Positive |
+| Nigeria | `en-NG-AbeoNeural` | Male | General – Friendly, Positive |
+| Nigeria | `en-NG-EzinneNeural` | Female | General – Friendly, Positive |
+| New Zealand | `en-NZ-MitchellNeural` | Male | General – Friendly, Positive |
+| New Zealand | `en-NZ-MollyNeural` | Female | General – Friendly, Positive |
+| Philippines | `en-PH-JamesNeural` | Male | General – Friendly, Positive |
+| Philippines | `en-PH-RosaNeural` | Female | General – Friendly, Positive |
+| Singapore | `en-SG-LunaNeural` | Female | General – Friendly, Positive |
+| Singapore | `en-SG-WayneNeural` | Male | General – Friendly, Positive |
+| Tanzania | `en-TZ-ElimuNeural` | Male | General – Friendly, Positive |
+| Tanzania | `en-TZ-ImaniNeural` | Female | General – Friendly, Positive |
+| South Africa | `en-ZA-LeahNeural` | Female | General – Friendly, Positive |
+| South Africa | `en-ZA-LukeNeural` | Male | General – Friendly, Positive |
+
+## 3. Recommended Voices for MyDailyTalks
+
+These are suggested voices to audition for spoken vocabulary lessons.
+
+| Voice ID | Why test it? |
+|---|---|
+| `en-IN-NeerjaExpressiveNeural` | Indian English with expressive delivery |
+| `en-US-EmmaNeural` | Cheerful and conversational |
+| `en-US-AndrewNeural` | Warm and confident male voice |
+| `en-GB-SoniaNeural` | Friendly British English |
+| `en-US-BrianNeural` | Approachable and casual male voice |
+
+## 4. Python Usage
+
+Install Edge TTS:
+
+```bash
+pip install edge-tts
+```
+
+Generate speech:
+
+```bash
+edge-tts \
+  --voice "en-IN-NeerjaExpressiveNeural" \
+  --text "Welcome to MyDailyTalks. Let's improve our vocabulary." \
+  --write-media "mydailytalks.mp3"
+```
+
+List available English voices:
+
+```bash
+edge-tts --list-voices
+```
+
+## 5. Voice Selection Guidelines
+
+- **Vocabulary lessons:** Prefer clear, conversational voices.
+- **Pronunciation practice:** Choose an accent and retain it consistently across lessons.
+- **Narrative episodes:** Prefer expressive, natural-sounding voices.
+- **Male / female alternatives:** Keep a small shortlist for comparison.
+- **Production:** Test a sample before selecting the default voice.
+
+---
+
+*Note: Voice names and descriptions in this README reflect the supplied voice inventory. Availability and supported styles may change with the Edge TTS service.*
+
+
 ## End
