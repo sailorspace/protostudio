@@ -34,8 +34,12 @@ async def main(src: str, name: str | None):
     await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(out))
     print(f"Saved: {out}")
 
-parser = argparse.ArgumentParser()
-parser.add_argument("source", help="text file, e.g. audiobooks/episodeStory.txt")
-parser.add_argument("output", nargs="?", help="MP3 name (optional)")
-args = parser.parse_args()
-asyncio.run(main(args.source, args.output))
+def cli() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("source", help="text file, e.g. audiobooks/episodeStory.txt")
+    parser.add_argument("output", nargs="?", help="MP3 name (optional)")
+    args = parser.parse_args()
+    asyncio.run(main(args.source, args.output))
+
+if __name__ == "__main__":
+    cli()

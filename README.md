@@ -61,17 +61,18 @@ No separate Python install is needed. `uv` downloads the right Python version an
 
 ## Workflow 1: Create an Episode MP3
 
-Requires an internet connection (edge-tts uses Microsoft's online neural voices).
+Use this workflow when you want **text-to-speech only** and need an MP3 file. It does not create a video.
+Requires an internet connection because Edge TTS uses Microsoft's online neural voices.
 
 **Step 1.** Paste the episode script into `audiobooks/episodeStory.txt`, replacing the old content.
 
-**Step 2.** Run the converter from the project root, giving the MP3 name you want:
+**Step 2.** From the project root, run:
 
 ```powershell
 uv run python make_audio.py audiobooks/episodeStory.txt episode36
 ```
 
-**Step 3.** Find `audiobooks/episode36.mp3` in the Explorer panel and copy it to your phone.
+**Step 3.** Find the generated `audiobooks/episode36.mp3` file in the Explorer panel.
 
 ### Command reference
 
@@ -92,6 +93,26 @@ uv run python make_audio.py <script.txt> [mp3-name]
 | `... audiobooks/episodeStory.txt C:\Users\you\Music\Ep36.mp3` | Saved in that folder |
 
 If you give only a name (no folder), the MP3 is saved next to the script. Always use `uv run`, so the project environment is used automatically.
+
+### Workflow: Create an Episode MP4
+
+Generate narrated video with Edge TTS and a title/text frame:
+
+```powershell
+uv run python make_video.py audiobooks/episodeStory.txt episode36
+```
+
+This creates `audiobooks/episode36.mp4`. It uses the same voice and rate settings as `make_audio.py` unless overridden.
+
+```powershell
+# Use a custom voice, size, title, or background image
+uv run python make_video.py audiobooks/episodeStory.txt episode36 --voice en-GB-RyanNeural --rate "-5%" --resolution 1920x1080 --title "MyDailyTalks Episode 36" --background cover.jpg
+
+# Reuse an existing MP3
+uv run python make_video.py audiobooks/episodeStory.txt episode36 --audio audiobooks/episode36.mp3
+```
+
+`make_video.py` uses a bundled FFmpeg binary from `imageio-ffmpeg`, so no separate FFmpeg installation is required.
 
 ### Writing a script
 
