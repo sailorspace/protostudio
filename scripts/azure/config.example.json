@@ -1,0 +1,18 @@
+{
+  "environments": {
+    "dev": {
+      "tenantId": "REPLACE_WITH_DEV_TENANT_GUID",
+      "subscriptionId": "REPLACE_WITH_DEV_SUBSCRIPTION_GUID",
+      "resourceGroupName": "REPLACE_WITH_DEV_RESOURCE_GROUP",
+      "webAppName": "REPLACE_WITH_DEV_WEB_APP",
+      "sqlServerName": "REPLACE_WITH_DEV_SQL_SERVER"
+    },
+    "stage": {
+      "tenantId": "REPLACE_WITH_STAGE_TENANT_GUID",
+      "subscriptionId": "REPLACE_WITH_STAGE_SUBSCRIPTION_GUID",
+      "resourceGroupName": "REPLACE_WITH_STAGE_RESOURCE_GROUP",
+      "webAppName": "REPLACE_WITH_STAGE_WEB_APP",
+      "sqlServerName": "REPLACE_WITH_STAGE_SQL_SERVER"
+    }
+  }
+}
