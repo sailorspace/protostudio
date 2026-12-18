@@ -98,3 +98,13 @@ Instead of a JSON file, all resource values can be passed explicitly:
   -WebAppName "YOUR_WEB_APP" `
   -SqlServerName "YOUR_SQL_SERVER"
 ```
+
+## Configuration tests
+
+The configuration loader is kept separate from Azure operations so its
+environment selection and parameter-override behavior can be tested without an
+Azure login:
+
+```powershell
+Invoke-Pester ./scripts/azure/tests
+```

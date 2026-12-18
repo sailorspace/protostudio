@@ -22,26 +22,25 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+Import-Module (Join-Path $PSScriptRoot 'Balbo.AzureFirewall.Config.psm1') -ErrorAction Stop
 
 if ($ConfigPath) {
-    if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
-        throw "Config file '$ConfigPath' was not found."
+    $configurationOverrides = @{
+        SubscriptionId = $SubscriptionId
+        TenantId = $TenantId
+        ResourceGroupName = $ResourceGroupName
+        WebAppName = $WebAppName
+        SqlServerName = $SqlServerName
     }
-
-    $configuration = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
-    $environmentProperty = $configuration.environments.PSObject.Properties[$Environment]
-    if ($null -eq $environmentProperty) {
-        throw "Environment '$Environment' is not defined in '$ConfigPath'."
-    }
-
-    $environmentSettings = $environmentProperty.Value
-    foreach ($settingName in @('SubscriptionId', 'TenantId', 'ResourceGroupName', 'WebAppName', 'SqlServerName')) {
-        $parameterValue = Get-Variable -Name $settingName -ValueOnly
-        $settingProperty = $environmentSettings.PSObject.Properties[$settingName]
-        if (-not $parameterValue -and $null -ne $settingProperty) {
-            Set-Variable -Name $settingName -Value $settingProperty.Value
-        }
-    }
+    $environmentSettings = Resolve-BalboConfiguration `
+        -ConfigPath $ConfigPath `
+        -Environment $Environment `
+        -Overrides $configurationOverrides
+    $SubscriptionId = $environmentSettings.SubscriptionId
+    $TenantId = $environmentSettings.TenantId
+    $ResourceGroupName = $environmentSettings.ResourceGroupName
+    $WebAppName = $environmentSettings.WebAppName
+    $SqlServerName = $environmentSettings.SqlServerName
 }
 
 foreach ($settingName in @('SubscriptionId', 'ResourceGroupName', 'WebAppName', 'SqlServerName')) {
