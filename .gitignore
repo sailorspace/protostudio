@@ -162,6 +162,8 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+artifacts/azure-ip-sync/
+scripts/azure/config.json
 
 # Conda environments
 conda-meta/

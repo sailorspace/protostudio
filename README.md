@@ -187,6 +187,28 @@ You can also run or debug from VS Code with `F5`, which uses `.vscode/launch.jso
 
 Reusable code goes in `src/protostudio/` and can be imported as `protostudio`.
 
+## Azure: Sync an App Service IP Allowlist to SQL
+
+`scripts/azure/Sync-AzureSqlFirewallFromWebApp.ps1` is a reusable Azure PowerShell
+script for a specific App Service and Azure SQL server. It collects the App
+Service's current and additional outbound IPv4 addresses, reports the existing
+App Service IP restrictions, and previews SQL firewall changes. It does not
+modify App Service, storage, NSG, or other network policies.
+
+Copy `scripts/azure/config.example.json` to `scripts/azure/config.json`, fill in
+the Dev/Stage Azure resource identifiers, then follow
+[`scripts/azure/README.md`](scripts/azure/README.md) to sign in, preview, and
+apply changes.
+
+`-Apply` creates one exact-IP SQL firewall rule per current App Service outbound
+address. It removes only stale rules carrying this script's unique
+`balbo-<app>-<hash>-` prefix; manually managed rules and Azure's built-in
+`0.0.0.0` rule are left untouched. Azure's confirmation prompt is retained,
+and `-WhatIf` can be used with `-Apply` to verify the proposed operations.
+Run and review the Dev report before repeating against Stage. The script does
+not validate SSO, storage workflows, Functions triggers, Databricks jobs, or
+network routing.
+
 ---
 
 ## Common `uv` Commands
