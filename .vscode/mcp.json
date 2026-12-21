@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "wiz-lights": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "${workspaceFolder}/IOT/wiz-mcp-server",
+        "run",
+        "server.py"
+      ]
+    }
+  }
+}

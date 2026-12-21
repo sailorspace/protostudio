@@ -22,6 +22,8 @@ protostudio/
 │   └── ...
 ├── notebooks/            # Jupyter notebooks and experiments
 │   └── lab1.ipynb
+├── IOT/
+│   └── wiz-mcp-server/   # Local FastMCP service for WiZ smart bulbs
 ├── src/
 │   └── protostudio/      # Reusable package code
 │       └── __init__.py
