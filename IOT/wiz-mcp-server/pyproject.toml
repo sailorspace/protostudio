@@ -1,0 +1,26 @@
+[project]
+name = "wiz-mcp-server"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastmcp>=4.2.10",
+    "pytest>=9.2.0",
+    "pywizlight>=0.6.7",
+]
+
+[project.scripts]
+wiz-mcp-server = "wiz_mcp_server.server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
+[dependency-groups]
+dev = [
+    "pytest-asyncio>=1.5.0",
+]
