@@ -31,6 +31,17 @@ def test_homepage_serves_dashboard(dashboard):
     assert "Discover devices" in page
 
 
+def test_homepage_chat_window_supports_dragging(dashboard):
+    with urlopen(dashboard) as response:
+        page = response.read().decode("utf-8")
+
+    assert 'id="chat-head"' in page
+    assert "pointerdown" in page
+    assert "pointermove" in page
+    assert "setPointerCapture" in page
+    assert "clampChatPosition" in page
+
+
 def test_power_endpoint_rejects_invalid_ip(dashboard):
     request = Request(
         f"{dashboard}/api/devices/not-an-ip/power",

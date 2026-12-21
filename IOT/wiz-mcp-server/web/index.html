@@ -75,7 +75,8 @@
       .toast.error { border-color: #75443e; color: #ffb8a8; }
       .chat-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 4; min-height: 48px; box-shadow: 0 8px 26px #0008; }
       .chat-window { position: fixed; right: 24px; bottom: 84px; z-index: 5; display: flex; flex-direction: column; width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100vh - 110px)); overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 18px 60px #000b; }
-      .chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 17px 18px 12px; border-bottom: 1px solid var(--line); }
+      .chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 17px 18px 12px; border-bottom: 1px solid var(--line); cursor: grab; touch-action: none; user-select: none; }
+      .chat-head.dragging { cursor: grabbing; }
       .chat-title { margin: 0; font-size: 16px; font-weight: 620; }
       .chat-caption { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
       .chat-close { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 20px; }
@@ -140,7 +141,7 @@
     </div>
     <button class="primary chat-launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-window">✦ Chat with lights</button>
     <section class="chat-window hidden" id="chat-window" aria-label="Lighting assistant" aria-live="polite">
-      <div class="chat-head">
+      <div class="chat-head" id="chat-head" title="Drag to move">
         <div><h2 class="chat-title">Lighting assistant</h2><p class="chat-caption" id="chat-caption">Ollama · local model</p></div>
         <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">×</button>
       </div>
@@ -165,10 +166,12 @@
       const chatForm = document.querySelector("#chat-form");
       const chatSend = document.querySelector("#chat-send");
       const chatCaption = document.querySelector("#chat-caption");
+      const chatHead = document.querySelector("#chat-head");
       let knownDevices = [];
       let selectedAssistant = "ollama";
       const conversations = { ollama: [], gpt: [] };
       let toastTimer;
+      let chatDrag = null;
 
       function notify(message, isError = false) {
         toast.textContent = message;
@@ -324,10 +327,72 @@
       }
 
       discoverButton.addEventListener("click", discover);
+      function clampChatPosition(left, top) {
+        const rect = chatWindow.getBoundingClientRect();
+        const margin = 8;
+        return {
+          left: Math.min(Math.max(margin, left), window.innerWidth - rect.width - margin),
+          top: Math.min(Math.max(margin, top), window.innerHeight - rect.height - margin)
+        };
+      }
+
+      chatHead.addEventListener("pointerdown", event => {
+        if (event.target.closest("button")) return;
+        const rect = chatWindow.getBoundingClientRect();
+        chatDrag = {
+          pointerId: event.pointerId,
+          offsetX: event.clientX - rect.left,
+          offsetY: event.clientY - rect.top
+        };
+        chatWindow.style.right = "auto";
+        chatWindow.style.bottom = "auto";
+        chatWindow.style.left = `${rect.left}px`;
+        chatWindow.style.top = `${rect.top}px`;
+        chatHead.classList.add("dragging");
+        chatHead.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+
+      chatHead.addEventListener("pointermove", event => {
+        if (!chatDrag || chatDrag.pointerId !== event.pointerId) return;
+        const position = clampChatPosition(
+          event.clientX - chatDrag.offsetX,
+          event.clientY - chatDrag.offsetY
+        );
+        chatWindow.style.left = `${position.left}px`;
+        chatWindow.style.top = `${position.top}px`;
+      });
+
+      function stopChatDrag(event) {
+        if (!chatDrag || chatDrag.pointerId !== event.pointerId) return;
+        chatHead.classList.remove("dragging");
+        if (chatHead.hasPointerCapture(event.pointerId)) {
+          chatHead.releasePointerCapture(event.pointerId);
+        }
+        chatDrag = null;
+      }
+
+      chatHead.addEventListener("pointerup", stopChatDrag);
+      chatHead.addEventListener("pointercancel", stopChatDrag);
+
+      window.addEventListener("resize", () => {
+        if (chatWindow.classList.contains("hidden")) return;
+        const rect = chatWindow.getBoundingClientRect();
+        const position = clampChatPosition(rect.left, rect.top);
+        chatWindow.style.left = `${position.left}px`;
+        chatWindow.style.top = `${position.top}px`;
+      });
+
       document.querySelector("#chat-launcher").addEventListener("click", () => {
         chatWindow.classList.remove("hidden");
         document.querySelector("#chat-launcher").classList.add("hidden");
         document.querySelector("#chat-launcher").setAttribute("aria-expanded", "true");
+        const rect = chatWindow.getBoundingClientRect();
+        const position = clampChatPosition(rect.left, rect.top);
+        chatWindow.style.left = `${position.left}px`;
+        chatWindow.style.top = `${position.top}px`;
+        chatWindow.style.right = "auto";
+        chatWindow.style.bottom = "auto";
         renderChat();
         chatInput.focus();
       });
