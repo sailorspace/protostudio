@@ -2,12 +2,59 @@
 
 This project provides local discovery and control of WiZ smart bulbs.
 
+## Setup
+
 ```bash
 uv sync
-uv run python control_bulb.py 192.168.1.45
-uv run python -m pywizlight.cli discover
-uv run server.py
 ```
 
-For VS Code, `.vscode/mcp.json` registers `wiz-lights` over stdio. Configure
+Your computer and WiZ bulbs should be connected to the same local network.
+Discover your bulbs first and note the IP address shown in the output.
+
+## Web dashboard
+
+Start the local dashboard:
+
+```bash
+uv run python web_app.py
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) to discover devices and
+control power, brightness, RGB color, and white color temperature. The
+dashboard binds to localhost only. Stop it with `Ctrl+C`.
+
+## Command line
+
+```bash
+uv run python -m pywizlight.cli discover
+uv run python -m pywizlight.cli on 192.168.1.45
+uv run python -m pywizlight.cli off 192.168.1.45
+```
+
+Replace `192.168.1.45` with the IP address of your bulb. The `on` command
+accepts optional settings, for example:
+
+```bash
+uv run python -m pywizlight.cli on 192.168.1.45 --brightness 180 --kelvin 3000
+uv run python -m pywizlight.cli on 192.168.1.45 --rgb 255,80,0
+```
+
+For a quick connection test, `control_bulb.py` turns the bulb on at full
+brightness and 3000K, waits three seconds, then turns it off. It does not leave
+the bulb on:
+
+```bash
+uv run python control_bulb.py 192.168.1.45
+```
+
+## MCP server
+
+Start the MCP server for VS Code integration:
+
+```bash
+uv run python server.py
+```
+
+The server waits for VS Code to call its tools; starting it does not itself
+control a bulb. `.vscode/mcp.json` registers `wiz-lights` over stdio. Configure
 bulb names in `bulbs.json`.
