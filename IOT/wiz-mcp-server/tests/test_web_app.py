@@ -86,7 +86,7 @@ def test_discovery_uses_wifi_broadcast_and_saved_names(tmp_path):
         devices = web_app.discover_devices()
 
     discover.assert_awaited_once_with(
-        broadcast_space="255.255.255.255",
+        broadcast_space="192.168.1.255",
         wait_time=5.0,
     )
     assert devices == [

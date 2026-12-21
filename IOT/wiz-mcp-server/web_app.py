@@ -13,9 +13,10 @@ import server
 
 WEB_ROOT = Path(__file__).with_name("web")
 MAX_REQUEST_SIZE = 4096
+DEFAULT_BROADCAST = "192.168.1.255"
 
 
-def discover_devices(broadcast_space: str = "255.255.255.255") -> list[dict[str, str]]:
+def discover_devices(broadcast_space: str = DEFAULT_BROADCAST) -> list[dict[str, str]]:
     broadcast_space = str(ipaddress.ip_address(broadcast_space))
     bulbs = asyncio.run(
         discovery.discover_lights(broadcast_space=broadcast_space, wait_time=5.0)
@@ -88,7 +89,7 @@ class WebHandler(BaseHTTPRequestHandler):
             try:
                 payload = self._read_json()
                 devices = discover_devices(
-                    payload.get("broadcast_space", "255.255.255.255")
+                    payload.get("broadcast_space", DEFAULT_BROADCAST)
                 )
             except (ValueError, json.JSONDecodeError) as exc:
                 self._send_json(400, {"error": str(exc)})
