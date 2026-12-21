@@ -73,5 +73,3 @@ e.g agent commands - "Turn on the bulb at 192.168.1.3 "
 
 ## web based app run 
 uv run python web_app.py
-
-
