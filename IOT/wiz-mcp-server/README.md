@@ -16,6 +16,7 @@ Discover your bulbs first and note the IP address shown in the output.
 Start the local dashboard:
 
 ```bash
+cd .\IOT\wiz-mcp-server\
 uv run python web_app.py
 ```
 
