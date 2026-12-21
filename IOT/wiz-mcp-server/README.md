@@ -73,3 +73,30 @@ e.g agent commands - "Turn on the bulb at 192.168.1.3 "
 
 ## web based app run 
 uv run python web_app.py
+
+## Remote Control Architecture (Tailscale + MCP)
+
+```mermaid
+flowchart TB
+    subgraph Office["Office / Remote Location"]
+        App["Your App / AI Agent<br/>(Natural Language → MCP JSON-RPC)"]
+        TS_Office["Tailscale Client<br/>(IP: 100.85.10.50)"]
+        App -->|"1. HTTP POST http://100.85.10"| TS_Office
+    end
+
+    subgraph Home["Home Network (LAN: 192.168.1.x)"]
+        subgraph HomePC["Home Windows Laptop (IP: 100.85.10.20)"]
+            TS_Home["Tailscale Client"]
+            MCP["wiz-lights MCP Server<br/>(Python FastMCP + pywizlight)"]
+            TS_Home -->|"3. Routes to local port 8000"| MCP
+        end
+
+        Bulb1["WiZ Bulb 1<br/>192.168.1.2"]
+        Bulb2["WiZ Bulb 2<br/>192.168.1.3"]
+
+        MCP -->|"4. Local Wi-Fi UDP (Port 38899)"| Bulb1
+        MCP -->|"4. Local Wi-Fi UDP (Port 38899)"| Bulb2
+    end
+
+    TS_Office <==>|"2. Encrypted WireGuard Tunnel<br/>(No Router Port Forwarding)"| TS_Home
+```
