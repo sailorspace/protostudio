@@ -24,6 +24,42 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765) to discover devices and
 control power, brightness, RGB color, and white color temperature. The
 dashboard binds to localhost only. Stop it with `Ctrl+C`.
 
+### Chat assistants
+
+The chat button in the dashboard offers two assistants. Discover your bulbs
+first; then ask either assistant to switch a light, change brightness, set an
+RGB color, or choose a white color temperature.
+
+- **Ollama Assist** calls Ollama at `http://127.0.0.1:11434` by default. Install
+  Ollama, download a model such as `llama3.2` with `ollama pull llama3.2`, and
+  start the Ollama service. Configure a different URL or model before starting
+  the dashboard with `OLLAMA_BASE_URL` or `OLLAMA_MODEL`.
+- **GPT Assist** calls the OpenAI API. Set `OPENAI_API_KEY` before starting the
+  dashboard. The default model is `gpt-4o-mini`; optionally configure
+  `OPENAI_MODEL` or `OPENAI_BASE_URL`. API access and billing are separate from
+  a ChatGPT subscription.
+
+For example, in PowerShell:
+
+```powershell
+$env:OLLAMA_MODEL = "llama3.2"
+$env:OPENAI_API_KEY = "your-api-key"
+uv run python web_app.py
+```
+
+Or in bash:
+
+```bash
+export OLLAMA_MODEL=llama3.2
+export OPENAI_API_KEY=your-api-key
+uv run python web_app.py
+```
+
+The API key is read by the local Python server and is not sent to the browser.
+Keep it in an environment variable or secret manager; do not commit it. GPT
+Assist sends the chat and discovered bulb names/IPs to OpenAI; Ollama Assist
+uses the local Ollama service instead.
+
 ## Command line
 
 ```bash
