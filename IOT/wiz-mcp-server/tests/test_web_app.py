@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -92,3 +92,144 @@ def test_discovery_uses_wifi_broadcast_and_saved_names(tmp_path):
     assert devices == [
         {"ip": bulb.ip, "mac": bulb.mac, "name": "Desk"}
     ]
+
+
+def test_chat_endpoint_executes_power_action_for_discovered_device(dashboard):
+    request = Request(
+        f"{dashboard}/api/chat",
+        data=json.dumps(
+            {
+                "assistant": "ollama",
+                "message": "Turn off the desk light",
+                "devices": [{"name": "Desk", "ip": "192.168.1.45"}],
+            }
+        ).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with (
+        patch.object(
+            web_app,
+            "_call_chat_model",
+            return_value={
+                "reply": "Turning it off.",
+                "action": {"type": "power", "device": "Desk", "on": False},
+            },
+        ),
+        patch.object(
+            web_app.server, "turn_off_bulb", AsyncMock(return_value="Turned OFF.")
+        ) as turn_off,
+    ):
+        with urlopen(request) as response:
+            result = json.loads(response.read())
+
+    assert response.status == 200
+    assert result == {
+        "reply": "Turning it off.",
+        "action_result": "Turned OFF.",
+    }
+    turn_off.assert_awaited_once_with("192.168.1.45")
+
+
+def test_chat_endpoint_rejects_action_for_undiscovered_device(dashboard):
+    request = Request(
+        f"{dashboard}/api/chat",
+        data=json.dumps(
+            {
+                "assistant": "gpt",
+                "message": "Turn on the kitchen light",
+                "devices": [{"name": "Desk", "ip": "192.168.1.45"}],
+            }
+        ).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with (
+        patch.object(
+            web_app,
+            "_call_chat_model",
+            return_value={
+                "reply": "Turning on the kitchen light.",
+                "action": {"type": "power", "device": "Kitchen", "on": True},
+            },
+        ),
+        patch.object(web_app.server, "turn_on_bulb", AsyncMock()) as turn_on,
+        pytest.raises(HTTPError) as error,
+    ):
+        urlopen(request)
+
+    assert error.value.code == 400
+    assert "not discovered" in error.value.read().decode()
+    turn_on.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("action", "expected"),
+    [
+        (
+            {
+                "type": "settings",
+                "device": "Desk",
+                "mode": "color",
+                "color": "#ff7800",
+                "brightness": 128,
+            },
+            {"brightness": 128, "r": 255, "g": 120, "b": 0},
+        ),
+        (
+            {
+                "type": "settings",
+                "device": "Desk",
+                "mode": "temperature",
+                "colortemp": 3000,
+            },
+            {"brightness": 255, "colortemp": 3000},
+        ),
+    ],
+)
+def test_chat_settings_action_uses_existing_light_control(action, expected):
+    with patch.object(
+        web_app.server, "turn_on_bulb", AsyncMock(return_value="OK")
+    ) as turn_on:
+        result = web_app._execute_chat_action(
+            action, [{"name": "Desk", "ip": "192.168.1.45"}]
+        )
+
+    assert result == "OK"
+    turn_on.assert_awaited_once_with("192.168.1.45", **expected)
+
+
+@pytest.mark.parametrize("assistant", ["ollama", "gpt"])
+def test_chat_model_uses_selected_provider_and_device_context(
+    assistant, monkeypatch
+):
+    provider_response = (
+        {"message": {"content": json.dumps({"reply": "OK", "action": None})}}
+        if assistant == "ollama"
+        else {
+            "choices": [
+                {"message": {"content": json.dumps({"reply": "OK", "action": None})}}
+            ]
+        }
+    )
+    response = MagicMock()
+    response.__enter__.return_value.read.return_value = json.dumps(
+        provider_response
+    ).encode()
+    with patch.object(web_app, "urlopen", return_value=response) as open_url:
+        if assistant == "gpt":
+            monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+        result = web_app._call_chat_model(
+            assistant,
+            "Turn on Desk",
+            [],
+            [{"name": "Desk", "ip": "192.168.1.45"}],
+        )
+
+    request = open_url.call_args.args[0]
+    request_body = json.loads(request.data)
+    assert result == {"reply": "OK", "action": None}
+    assert request.full_url.endswith(
+        "/api/chat" if assistant == "ollama" else "/v1/chat/completions"
+    )
+    assert "Desk" in request_body["messages"][0]["content"]
