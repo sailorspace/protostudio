@@ -68,3 +68,8 @@ uv run server.py
 <!--starts your MCP server and keeps it running so VS Code can connect to it. It registers tools like turn_off_bulb and discover_bulbs, then waits for requests. It doesn’t control a bulb just by starting; a bulb command happens when VS Code invokes one of those tools.-->
 uv run python -m pywizlight.cli on 192.168.1.3
 uv run python -m pywizlight.cli off 192.168.1.3
+
+e.g agent commands - "Turn on the bulb at 192.168.1.3 "
+
+## web based app run 
+uv run python web_app.py
